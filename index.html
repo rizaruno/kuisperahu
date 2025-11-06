@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pacu Jalur Quiz</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow-x: hidden;
+    }
+    
+    html {
+      height: 100%;
+    }
+    
+    .boat {
+      transition: transform 0.5s ease-out;
+    }
+    
+    .water-wave {
+      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
+      background-size: 200% 100%;
+      animation: wave 3s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .password-input {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full">
+  <div id="app" class="min-h-full flex flex-col"></div>
+  <script>
+    const defaultConfig = {
+      page_title: "Lomba Pacu Jalur",
+      subtitle: "Sistem Kuis Interaktif",
+      manage_button_text: "Kelola Soal",
+      answer_button_text: "Isi Jawaban",
+      background_color: "#f0f9ff",
+      surface_color: "#ffffff",
+      text_color: "#1e293b",
+      primary_action_color: "#3b82f6",
+      secondary_action_color: "#64748b",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let quizSettings = {
+      numBoats: 4,
+      numQuestions: 10,
+      password: "998899",
+      answers: {},
+      language: "id",
+      customTitle: "",
+      customSubtitle: ""
+    };
+
+    const translations = {
+      id: {
+        pageTitle: "Lomba Pacu Jalur",
+        subtitle: "Sistem Kuis Interaktif",
+        manageQuestions: "Kelola Soal",
+        fillAnswers: "Isi Jawaban",
+        finish: "FINISH",
+        boat: "Perahu",
+        champion: "Juara",
+        numBoats: "Jumlah Perahu",
+        numQuestions: "Jumlah Soal",
+        newPassword: "Password Baru",
+        answerKeys: "Kunci Jawaban",
+        question: "Soal",
+        save: "Simpan",
+        close: "Tutup",
+        selectBoat: "Pilih Perahu",
+        selectQuestion: "Pilih Soal",
+        answer: "Jawaban",
+        send: "Kirim",
+        sending: "Mengirim...",
+        enterPassword: "Masukkan Password",
+        password: "Password",
+        cancel: "Batal",
+        wrongPassword: "Password Salah!",
+        tryAgain: "Silakan coba lagi.",
+        success: "Berhasil!",
+        settingsSaved: "Pengaturan telah disimpan.",
+        alreadyAnswered: "Soal Sudah Dijawab!",
+        alreadyAnsweredText: "sudah menjawab benar soal nomor",
+        chooseOther: "Pilih soal lain!",
+        maxLimit: "Batas Maksimum!",
+        maxLimitText: "Maksimum 999 jawaban telah tercapai.",
+        correctAnswer: "Jawaban Benar!",
+        movesForward: "maju ke depan! Soal benar:",
+        wrongAnswer: "Jawaban Salah!",
+        tryAgainAnswer: "Coba lagi dengan jawaban yang benar.",
+        failedSave: "Gagal Menyimpan!",
+        errorSaving: "Terjadi kesalahan saat menyimpan jawaban.",
+        finishTitle: "🏁 FINISH! 🏁",
+        reachesFinish: "mencapai garis finish sebagai",
+        answeredCorrect: "Telah menjawab benar",
+        differentQuestions: "soal berbeda.",
+        language: "Bahasa",
+        customTitle: "Judul Kustom",
+        customSubtitle: "Sub Judul Kustom",
+        leaveEmpty: "Kosongkan untuk menggunakan default",
+        refresh: "Reset",
+        confirmReset: "Konfirmasi Reset",
+        resetWarning: "Apakah Anda yakin ingin menghapus semua jawaban dan mereset lomba? Tindakan ini tidak dapat dibatalkan.",
+        yes: "Ya, Reset",
+        no: "Batal",
+        resetSuccess: "Reset Berhasil!",
+        allDataCleared: "Semua jawaban telah dihapus dan lomba direset."
+      },
+      en: {
+        pageTitle: "Dragon Boat Race",
+        subtitle: "Interactive Quiz System",
+        manageQuestions: "Manage Questions",
+        fillAnswers: "Fill Answers",
+        finish: "FINISH",
+        boat: "Boat",
+        champion: "Champion",
+        numBoats: "Number of Boats",
+        numQuestions: "Number of Questions",
+        newPassword: "New Password",
+        answerKeys: "Answer Keys",
+        question: "Question",
+        save: "Save",
+        close: "Close",
+        selectBoat: "Select Boat",
+        selectQuestion: "Select Question",
+        answer: "Answer",
+        send: "Send",
+        sending: "Sending...",
+        enterPassword: "Enter Password",
+        password: "Password",
+        cancel: "Cancel",
+        wrongPassword: "Wrong Password!",
+        tryAgain: "Please try again.",
+        success: "Success!",
+        settingsSaved: "Settings have been saved.",
+        alreadyAnswered: "Question Already Answered!",
+        alreadyAnsweredText: "has already answered question number",
+        chooseOther: "Choose another question!",
+        maxLimit: "Maximum Limit!",
+        maxLimitText: "Maximum 999 answers reached.",
+        correctAnswer: "Correct Answer!",
+        movesForward: "moves forward! Correct answers:",
+        wrongAnswer: "Wrong Answer!",
+        tryAgainAnswer: "Try again with the correct answer.",
+        failedSave: "Failed to Save!",
+        errorSaving: "An error occurred while saving the answer.",
+        finishTitle: "🏁 FINISH! 🏁",
+        reachesFinish: "reaches the finish line as",
+        answeredCorrect: "Has answered correctly",
+        differentQuestions: "different questions.",
+        language: "Language",
+        customTitle: "Custom Title",
+        customSubtitle: "Custom Subtitle",
+        leaveEmpty: "Leave empty to use default",
+        refresh: "Reset",
+        confirmReset: "Confirm Reset",
+        resetWarning: "Are you sure you want to delete all answers and reset the race? This action cannot be undone.",
+        yes: "Yes, Reset",
+        no: "Cancel",
+        resetSuccess: "Reset Successful!",
+        allDataCleared: "All answers have been deleted and the race has been reset."
+      }
+    };
+    let boatPositions = [0, 0, 0, 0];
+    let finishedBoats = [];
+    let allData = [];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+      }
+    };
+
+    function t(key) {
+      return translations[quizSettings.language][key] || key;
+    }
+
+    function getDisplayTitle() {
+      return quizSettings.customTitle || t('pageTitle');
+    }
+
+    function getDisplaySubtitle() {
+      return quizSettings.customSubtitle || t('subtitle');
+    }
+
+    async function initializeApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = newConfig;
+            renderApp();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  cfg.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  cfg.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  cfg.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  cfg.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  cfg.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || defaultConfig.font_family,
+              set: (value) => {
+                cfg.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || defaultConfig.font_size,
+              set: (value) => {
+                cfg.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ["page_title", cfg.page_title || defaultConfig.page_title],
+            ["subtitle", cfg.subtitle || defaultConfig.subtitle],
+            ["manage_button_text", cfg.manage_button_text || defaultConfig.manage_button_text],
+            ["answer_button_text", cfg.answer_button_text || defaultConfig.answer_button_text]
+          ])
+        });
+        
+        if (window.elementSdk.config) {
+          config = window.elementSdk.config;
+        }
+      }
+      
+      renderApp();
+    }
+
+    function renderApp() {
+      const app = document.getElementById('app');
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      
+      app.style.backgroundColor = bgColor;
+      app.style.fontFamily = `${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+      
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col p-8">
+          <div class="text-center mb-8">
+            <h1 id="main-title" style="font-size: ${baseSize * 2.5}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px;">
+              ${getDisplayTitle()}
+            </h1>
+            <p id="subtitle" style="font-size: ${baseSize * 1.2}px; color: ${textColor}; opacity: 0.7;">
+              ${getDisplaySubtitle()}
+            </p>
+          </div>
+
+          <div class="relative" style="background-color: ${surfaceColor}; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); height: ${quizSettings.numQuestions * 80 + 100}px; margin-bottom: 24px;">
+            <!-- Garis Finish -->
+            <div class="absolute left-0 right-0 flex items-center justify-center" style="top: 40px; z-index: 10;">
+              <div style="width: 100%; height: 4px; background: repeating-linear-gradient(90deg, #000 0px, #000 20px, #fff 20px, #fff 40px); border: 2px solid ${textColor};"></div>
+              <div class="absolute" style="background-color: ${primaryColor}; color: white; padding: 8px 16px; border-radius: 20px; font-size: ${baseSize * 0.9}px; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                🏁 ${t('finish')} 🏁
+              </div>
+            </div>
+            
+            <div id="raceTrack" class="relative h-full overflow-x-auto" style="padding-bottom: 20px;">
+              <div class="flex items-end justify-around" style="min-width: ${quizSettings.numBoats * 120}px; height: 100%;">
+                ${Array.from({length: quizSettings.numBoats}, (_, i) => `
+                  <div class="flex flex-col items-center">
+                    <div id="boat-${i}" class="boat mb-2" style="transform: translateY(${-boatPositions[i]}px);">
+                      <svg width="100" height="80" viewBox="0 0 100 80">
+                        <!-- Badan perahu -->
+                        <path d="M15,50 Q15,60 25,65 L75,65 Q85,60 85,50 L80,45 L20,45 Z" fill="${primaryColor}" stroke="${textColor}" stroke-width="2"/>
+                        <!-- Dek perahu -->
+                        <ellipse cx="50" cy="45" rx="30" ry="8" fill="${secondaryColor}" stroke="${textColor}" stroke-width="1"/>
+                        <!-- Tiang layar -->
+                        <rect x="48" y="15" width="4" height="30" fill="${textColor}"/>
+                        <!-- Layar -->
+                        <path d="M52,15 Q65,20 65,35 Q65,40 52,42 Z" fill="#ffffff" stroke="${textColor}" stroke-width="1"/>
+                        <!-- Bendera -->
+                        <polygon points="52,15 52,25 70,20" fill="#ef4444"/>
+                        <!-- Nomor perahu -->
+                        <circle cx="50" cy="45" r="12" fill="white" stroke="${textColor}" stroke-width="2"/>
+                        <text x="50" y="50" text-anchor="middle" fill="${textColor}" font-size="16" font-weight="bold">${i + 1}</text>
+                        <!-- Gelombang di bawah perahu -->
+                        <path d="M10,65 Q20,70 30,65 Q40,60 50,65 Q60,70 70,65 Q80,60 90,65" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                      </svg>
+                    </div>
+                    <div class="water-wave" style="width: 100px; height: 20px; border-radius: 10px;"></div>
+                    <span style="font-size: ${baseSize * 0.9}px; color: ${textColor}; margin-top: 8px; font-weight: 600;">${t('boat')} ${i + 1}</span>
+                    <div id="rank-${i}" style="font-size: ${baseSize * 0.8}px; color: ${primaryColor}; font-weight: 700; margin-top: 4px; min-height: 20px;"></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 justify-center">
+            <button id="manageBtn" style="background-color: ${primaryColor}; color: white; font-size: ${baseSize}px; padding: 12px 24px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; transition: opacity 0.2s;">
+              ${t('manageQuestions')}
+            </button>
+            <button id="answerBtn" style="background-color: ${secondaryColor}; color: white; font-size: ${baseSize}px; padding: 12px 24px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; transition: opacity 0.2s;">
+              ${t('fillAnswers')}
+            </button>
+            <button id="refreshBtn" style="background-color: #ef4444; color: white; font-size: ${baseSize}px; padding: 12px 24px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; transition: opacity 0.2s;">
+              🔄 ${t('refresh')}
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Kelola Soal -->
+        <div id="manageModal" class="modal">
+          <div style="background-color: ${surfaceColor}; border-radius: 16px; padding: 32px; max-width: 500px; width: 90%; max-height: 80%; overflow-y: auto;">
+            <h2 style="font-size: ${baseSize * 1.8}px; color: ${textColor}; font-weight: 700; margin-bottom: 24px;">${t('manageQuestions')}</h2>
+            
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('language')}</label>
+              <select id="languageSelect" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+                <option value="id" ${quizSettings.language === 'id' ? 'selected' : ''}>Bahasa Indonesia</option>
+                <option value="en" ${quizSettings.language === 'en' ? 'selected' : ''}>English</option>
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('customTitle')}</label>
+              <input type="text" id="customTitleInput" value="${quizSettings.customTitle}" placeholder="${t('leaveEmpty')}" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('customSubtitle')}</label>
+              <input type="text" id="customSubtitleInput" value="${quizSettings.customSubtitle}" placeholder="${t('leaveEmpty')}" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('numBoats')}</label>
+              <input type="number" id="numBoatsInput" min="1" max="10" value="${quizSettings.numBoats}" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('numQuestions')}</label>
+              <input type="number" id="numQuestionsInput" min="1" max="50" value="${quizSettings.numQuestions}" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('newPassword')}</label>
+              <input type="password" id="newPasswordInput" placeholder="${t('leaveEmpty')}" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 16px; font-weight: 600;">${t('answerKeys')}</label>
+              <div id="answersContainer"></div>
+            </div>
+
+            <div class="flex gap-3">
+              <button id="saveManageBtn" style="flex: 1; background-color: ${primaryColor}; color: white; font-size: ${baseSize}px; padding: 12px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer;">
+                ${t('save')}
+              </button>
+              <button id="closeManageBtn" style="flex: 1; background-color: ${secondaryColor}; color: white; font-size: ${baseSize}px; padding: 12px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer;">
+                ${t('close')}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Isi Jawaban -->
+        <div id="answerModal" class="modal">
+          <div style="background-color: ${surfaceColor}; border-radius: 16px; padding: 32px; max-width: 500px; width: 90%;">
+            <h2 style="font-size: ${baseSize * 1.8}px; color: ${textColor}; font-weight: 700; margin-bottom: 24px;">${t('fillAnswers')}</h2>
+            
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('selectBoat')}</label>
+              <select id="boatSelect" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+                ${Array.from({length: quizSettings.numBoats}, (_, i) => `<option value="${i}">${t('boat')} ${i + 1}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('selectQuestion')}</label>
+              <select id="questionSelect" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+                ${Array.from({length: quizSettings.numQuestions}, (_, i) => `<option value="${i + 1}">${t('question')} ${i + 1}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label style="font-size: ${baseSize * 0.9}px; color: ${textColor}; display: block; margin-bottom: 8px; font-weight: 600;">${t('answer')}</label>
+              <input type="text" id="answerInput" placeholder="${t('answer')}" class="password-input" style="width: 100%; padding: 12px; border: 2px solid ${secondaryColor}; border-radius: 8px; font-size: ${baseSize}px; color: ${textColor}; background-color: ${bgColor};">
+            </div>
+
+            <div class="flex gap-3">
+              <button id="submitAnswerBtn" style="flex: 1; background-color: ${primaryColor}; color: white; font-size: ${baseSize}px; padding: 12px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer;">
+                ${t('send')}
+              </button>
+              <button id="closeAnswerBtn" style="flex: 1; background-color: ${secondaryColor}; color: white; font-size: ${baseSize}px; padding: 12px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer;">
+                ${t('close')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setupEventListeners();
+      renderAnswerInputs();
+      
+      // Event listener untuk update dinamis form kunci jawaban
+      const numQuestionsInput = document.getElementById('numQuestionsInput');
+      if (numQuestionsInput) {
+        numQuestionsInput.addEventListener('input', () => {
+          const newNumQuestions = parseInt(numQuestionsInput.value) || 1;
+          if (newNumQuestions !== quizSettings.numQuestions) {
+            quizSettings.numQuestions = newNumQuestions;
+            renderAnswerInputs();
+            
+            // Update dropdown soal di modal jawaban
+            const questionSelect = document.getElementById('questionSelect');
+            if (questionSelect) {
+              questionSelect.innerHTML = Array.from({length: newNumQuestions}, (_, i) => 
+                `<option value="${i + 1}">${t('question')} ${i + 1}</option>`
+              ).join('');
+            }
+          }
+        });
+      }
+
+      // Event listener untuk perubahan bahasa
+      const languageSelect = document.getElementById('languageSelect');
+      if (languageSelect) {
+        languageSelect.addEventListener('change', () => {
+          quizSettings.language = languageSelect.value;
+          renderApp(); // Re-render seluruh aplikasi dengan bahasa baru
+        });
+      }
+    }
+
+    function setupEventListeners() {
+      const manageBtn = document.getElementById('manageBtn');
+      const answerBtn = document.getElementById('answerBtn');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const manageModal = document.getElementById('manageModal');
+      const answerModal = document.getElementById('answerModal');
+      const closeManageBtn = document.getElementById('closeManageBtn');
+      const closeAnswerBtn = document.getElementById('closeAnswerBtn');
+      const saveManageBtn = document.getElementById('saveManageBtn');
+      const submitAnswerBtn = document.getElementById('submitAnswerBtn');
+
+      manageBtn.addEventListener('mouseenter', () => manageBtn.style.opacity = '0.9');
+      manageBtn.addEventListener('mouseleave', () => manageBtn.style.opacity = '1');
+      answerBtn.addEventListener('mouseenter', () => answerBtn.style.opacity = '0.9');
+      answerBtn.addEventListener('mouseleave', () => answerBtn.style.opacity = '1');
+      refreshBtn.addEventListener('mouseenter', () => refreshBtn.style.opacity = '0.9');
+      refreshBtn.addEventListener('mouseleave', () => refreshBtn.style.opacity = '1');
+
+      manageBtn.addEventListener('click', async () => {
+        const { value: password } = await Swal.fire({
+          title: t('enterPassword'),
+          input: 'password',
+          inputPlaceholder: t('password'),
+          showCancelButton: true,
+          confirmButtonText: 'OK',
+          cancelButtonText: t('cancel'),
+          inputValidator: (value) => {
+            if (!value) {
+              return t('password') + ' harus diisi!';
+            }
+          }
+        });
+
+        if (password === quizSettings.password) {
+          manageModal.classList.add('active');
+        } else if (password) {
+          Swal.fire({
+            icon: 'error',
+            title: t('wrongPassword'),
+            text: t('tryAgain'),
+            confirmButtonText: 'OK'
+          });
+        }
+      });
+
+      answerBtn.addEventListener('click', () => {
+        answerModal.classList.add('active');
+      });
+
+      refreshBtn.addEventListener('click', async () => {
+        const result = await Swal.fire({
+          title: t('confirmReset'),
+          text: t('resetWarning'),
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#ef4444',
+          cancelButtonColor: '#64748b',
+          confirmButtonText: t('yes'),
+          cancelButtonText: t('no')
+        });
+
+        if (result.isConfirmed) {
+          // Reset posisi perahu
+          boatPositions = Array(quizSettings.numBoats).fill(0);
+          finishedBoats = [];
+          
+          // Hapus semua data dari database
+          const deletePromises = allData.map(data => window.dataSdk.delete(data));
+          await Promise.all(deletePromises);
+          
+          // Reset tampilan perahu
+          for (let i = 0; i < quizSettings.numBoats; i++) {
+            const boatElement = document.getElementById(`boat-${i}`);
+            const rankElement = document.getElementById(`rank-${i}`);
+            if (boatElement) {
+              boatElement.style.transform = 'translateY(0px)';
+            }
+            if (rankElement) {
+              rankElement.textContent = '';
+            }
+          }
+          
+          Swal.fire({
+            icon: 'success',
+            title: t('resetSuccess'),
+            text: t('allDataCleared'),
+            confirmButtonText: 'OK'
+          });
+        }
+      });
+
+      closeManageBtn.addEventListener('click', () => {
+        manageModal.classList.remove('active');
+      });
+
+      closeAnswerBtn.addEventListener('click', () => {
+        answerModal.classList.remove('active');
+        document.getElementById('answerInput').value = '';
+      });
+
+      saveManageBtn.addEventListener('click', () => {
+        const numBoats = parseInt(document.getElementById('numBoatsInput').value);
+        const numQuestions = parseInt(document.getElementById('numQuestionsInput').value);
+        const newPassword = document.getElementById('newPasswordInput').value;
+        const customTitle = document.getElementById('customTitleInput').value;
+        const customSubtitle = document.getElementById('customSubtitleInput').value;
+
+        // Simpan jawaban yang sudah ada sebelum mengubah jumlah soal
+        const answerInputs = document.querySelectorAll('.answer-key-input');
+        answerInputs.forEach(input => {
+          const questionNum = input.dataset.question;
+          quizSettings.answers[questionNum] = input.value;
+        });
+
+        quizSettings.numBoats = numBoats;
+        quizSettings.numQuestions = numQuestions;
+        quizSettings.customTitle = customTitle;
+        quizSettings.customSubtitle = customSubtitle;
+        if (newPassword) {
+          quizSettings.password = newPassword;
+        }
+
+        boatPositions = Array(numBoats).fill(0);
+        finishedBoats = [];
+        
+        // Render ulang form kunci jawaban dengan jumlah soal yang baru
+        renderAnswerInputs();
+        
+        Swal.fire({
+          icon: 'success',
+          title: t('success'),
+          text: t('settingsSaved'),
+          confirmButtonText: 'OK'
+        });
+
+        manageModal.classList.remove('active');
+        renderApp();
+      });
+
+      submitAnswerBtn.addEventListener('click', async () => {
+        const boatNum = parseInt(document.getElementById('boatSelect').value);
+        const questionNum = parseInt(document.getElementById('questionSelect').value);
+        const answer = document.getElementById('answerInput').value;
+
+        // Cek apakah perahu sudah menjawab soal ini dengan benar sebelumnya
+        const alreadyAnswered = allData.some(data => 
+          data.boat_number === boatNum && 
+          data.question_number === questionNum && 
+          data.is_correct === true
+        );
+
+        if (alreadyAnswered) {
+          Swal.fire({
+            icon: 'warning',
+            title: t('alreadyAnswered'),
+            text: `${t('boat')} ${boatNum + 1} ${t('alreadyAnsweredText')} ${questionNum}. ${t('chooseOther')}`,
+            confirmButtonText: 'OK'
+          });
+          return;
+        }
+
+        const correctAnswer = quizSettings.answers[questionNum];
+        const isCorrect = answer === correctAnswer;
+
+        if (allData.length >= 999) {
+          Swal.fire({
+            icon: 'warning',
+            title: t('maxLimit'),
+            text: t('maxLimitText'),
+            confirmButtonText: 'OK'
+          });
+          return;
+        }
+
+        submitAnswerBtn.disabled = true;
+        submitAnswerBtn.style.opacity = '0.6';
+        submitAnswerBtn.textContent = t('sending');
+
+        const result = await window.dataSdk.create({
+          id: `${Date.now()}-${Math.random()}`,
+          boat_number: boatNum,
+          question_number: questionNum,
+          answer: answer,
+          is_correct: isCorrect,
+          timestamp: new Date().toISOString()
+        });
+
+        submitAnswerBtn.disabled = false;
+        submitAnswerBtn.style.opacity = '1';
+        submitAnswerBtn.textContent = t('send');
+
+        if (result.isOk) {
+          if (isCorrect) {
+            boatPositions[boatNum] += 50;
+            const boatElement = document.getElementById(`boat-${boatNum}`);
+            if (boatElement) {
+              boatElement.style.transform = `translateY(${-boatPositions[boatNum]}px)`;
+            }
+
+            // Hitung berapa soal berbeda yang sudah dijawab benar oleh perahu ini
+            const uniqueCorrectQuestions = new Set();
+            allData.forEach(data => {
+              if (data.boat_number === boatNum && data.is_correct === true) {
+                uniqueCorrectQuestions.add(data.question_number);
+              }
+            });
+            // Tambahkan soal yang baru saja dijawab benar
+            uniqueCorrectQuestions.add(questionNum);
+            const correctAnswersCount = uniqueCorrectQuestions.size;
+
+            // Cek apakah perahu mencapai finish (menjawab benar sejumlah soal maksimal)
+            if (correctAnswersCount >= quizSettings.numQuestions && !finishedBoats.includes(boatNum)) {
+              finishedBoats.push(boatNum);
+              const rankElement = document.getElementById(`rank-${boatNum}`);
+              if (rankElement) {
+                const position = finishedBoats.length;
+                const medals = ['🥇', '🥈', '🥉'];
+                const medal = medals[position - 1] || '🏆';
+                rankElement.textContent = `${medal} ${t('champion')} ${position}`;
+              }
+
+              Swal.fire({
+                icon: 'success',
+                title: t('finishTitle'),
+                text: `${t('boat')} ${boatNum + 1} ${t('reachesFinish')} ${t('champion')} ${finishedBoats.length}! ${t('answeredCorrect')} ${correctAnswersCount} ${t('differentQuestions')}`,
+                confirmButtonText: 'OK'
+              });
+            } else {
+              Swal.fire({
+                icon: 'success',
+                title: t('correctAnswer'),
+                text: `${t('boat')} ${boatNum + 1} ${t('movesForward')} ${correctAnswersCount}/${quizSettings.numQuestions}`,
+                confirmButtonText: 'OK'
+              });
+            }
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: t('wrongAnswer'),
+              text: t('tryAgainAnswer'),
+              confirmButtonText: 'OK'
+            });
+          }
+
+          document.getElementById('answerInput').value = '';
+          answerModal.classList.remove('active');
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: t('failedSave'),
+            text: t('errorSaving'),
+            confirmButtonText: 'OK'
+          });
+        }
+      });
+    }
+
+    function renderAnswerInputs() {
+      const container = document.getElementById('answersContainer');
+      if (!container) return;
+
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      container.innerHTML = Array.from({length: quizSettings.numQuestions}, (_, i) => {
+        const questionNum = i + 1;
+        return `
+          <div class="mb-4">
+            <label style="font-size: ${baseSize * 0.85}px; color: ${textColor}; display: block; margin-bottom: 6px;">${t('question')} ${questionNum}</label>
+            <input type="text" class="answer-key-input" data-question="${questionNum}" value="${quizSettings.answers[questionNum] || ''}" placeholder="${t('answerKeys')}" style="width: 100%; padding: 10px; border: 2px solid ${secondaryColor}; border-radius: 6px; font-size: ${baseSize * 0.9}px; color: ${textColor}; background-color: ${bgColor};">
+          </div>
+        `;
+      }).join('');
+    }
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a0f3d9d44de782',t:'MTc2MjM5Mzk1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
